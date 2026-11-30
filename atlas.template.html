@@ -1,0 +1,2226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Crystal Symmetry Atlas — Point, Space, Magnetic &amp; Spin Groups</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='none' stroke='%231d689c' stroke-width='2.4'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%231d689c' stroke-width='1.4' opacity='.65'/%3E%3Cline x1='4' y1='9' x2='28' y2='23' stroke='%231d689c' stroke-width='1.4' opacity='.65'/%3E%3Cline x1='28' y1='9' x2='4' y2='23' stroke='%231d689c' stroke-width='1.4' opacity='.65'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%231d689c'/%3E%3C/svg%3E">
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem("atlas-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch {}
+})();
+</script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --radius: 8px;
+    --background: oklch(.993 .002 250);
+    --foreground: oklch(.185 .018 255);
+    --card: oklch(1 0 0);
+    --card-foreground: var(--foreground);
+    --popover: oklch(1 0 0);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(.38 .11 250);
+    --primary-foreground: oklch(.985 0 0);
+    --secondary: oklch(.955 .006 250);
+    --secondary-foreground: oklch(.23 .018 255);
+    --muted: oklch(.962 .005 250);
+    --muted-foreground: oklch(.48 .016 250);
+    --accent: oklch(.942 .012 250);
+    --accent-foreground: oklch(.20 .02 255);
+    --border: oklch(.892 .009 250);
+    --input: oklch(.865 .011 250);
+    --ring: oklch(.50 .12 248);
+    --sidebar: oklch(.964 .005 250);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-accent: oklch(.922 .014 250);
+    --sidebar-accent-foreground: oklch(.18 .02 255);
+    --sidebar-border: oklch(.885 .009 250);
+    --sidebar-ring: var(--ring);
+    --graph-supergroup: oklch(.44 .145 154);
+    --graph-subgroup: oklch(.49 .185 24);
+    --graph-cross: oklch(.47 .145 298);
+    --shadow-md: 0 10px 28px oklch(.15 .02 255 / 14%);
+    --gutter: 20px;
+    --sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --serif: Cambria, 'STIX Two Text', Georgia, 'Times New Roman', serif;
+    --mono: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+      --background: oklch(.168 .012 255);
+      --foreground: oklch(.955 .006 250);
+      --card: oklch(.205 .014 255);
+      --popover: oklch(.22 .015 255);
+      --primary: oklch(.74 .115 242);
+      --primary-foreground: oklch(.15 .016 255);
+      --secondary: oklch(.255 .014 255);
+      --secondary-foreground: var(--foreground);
+      --muted: oklch(.23 .013 255);
+      --muted-foreground: oklch(.69 .014 250);
+      --accent: oklch(.275 .018 252);
+      --accent-foreground: oklch(.97 .005 250);
+      --border: oklch(1 0 0 / 11%);
+      --input: oklch(1 0 0 / 16%);
+      --ring: oklch(.68 .12 242);
+      --sidebar: oklch(.14 .011 255);
+      --sidebar-accent: oklch(.245 .018 252);
+      --sidebar-accent-foreground: oklch(.97 .005 250);
+      --sidebar-border: oklch(1 0 0 / 10%);
+      --graph-supergroup: oklch(.74 .16 154);
+      --graph-subgroup: oklch(.72 .165 24);
+      --graph-cross: oklch(.77 .125 300);
+      --shadow-md: 0 12px 32px oklch(0 0 0 / 45%);
+    }
+  }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --background: oklch(.168 .012 255);
+    --foreground: oklch(.955 .006 250);
+    --card: oklch(.205 .014 255);
+    --popover: oklch(.22 .015 255);
+    --primary: oklch(.74 .115 242);
+    --primary-foreground: oklch(.15 .016 255);
+    --secondary: oklch(.255 .014 255);
+    --secondary-foreground: var(--foreground);
+    --muted: oklch(.23 .013 255);
+    --muted-foreground: oklch(.69 .014 250);
+    --accent: oklch(.275 .018 252);
+    --accent-foreground: oklch(.97 .005 250);
+    --border: oklch(1 0 0 / 11%);
+    --input: oklch(1 0 0 / 16%);
+    --ring: oklch(.68 .12 242);
+    --sidebar: oklch(.14 .011 255);
+    --sidebar-accent: oklch(.245 .018 252);
+    --sidebar-accent-foreground: oklch(.97 .005 250);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --graph-supergroup: oklch(.74 .16 154);
+    --graph-subgroup: oklch(.72 .165 24);
+    --graph-cross: oklch(.77 .125 300);
+    --shadow-md: 0 12px 32px oklch(0 0 0 / 45%);
+  }
+  :root[data-theme=light] { color-scheme: light; }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--sidebar);
+    color: var(--foreground);
+    font: 13px/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Publication-grade crystallographic symbol typography */
+  .sym {
+    font-family: var(--serif);
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
+  .sym sub {
+    font-size: .72em;
+    line-height: 0;
+    vertical-align: -.24em;
+    font-weight: 500;
+  }
+  .hm-bar {
+    position: relative;
+    display: inline-block;
+  }
+  .hm-bar::before {
+    content: "";
+    position: absolute;
+    left: .04em;
+    right: .04em;
+    top: .11em;
+    height: .075em;
+    background: currentColor;
+    border-radius: 1px;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+    min-height: 100dvh;
+  }
+  main[data-sidebar-open=false] { grid-template-columns: minmax(0, 1fr); }
+
+  /* Sidebar */
+  .sidebar {
+    min-width: 0;
+    padding: 16px 12px;
+    color: var(--sidebar-foreground);
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px 12px;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+  }
+  h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sidebar-section-label {
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  /* Main content frame */
+  .content {
+    min-width: 0;
+    background: var(--background);
+    border-inline-start: 1px solid var(--sidebar-border);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  [data-sidebar-open=false] .content { border-inline-start: 0; }
+
+  header, .view-heading, .controls, .pager, .legend, .map-controls, .map-families, .map-status, .map-caption, .inspector-head, .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 8px var(--gutter);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .view-heading { min-width: 0; gap: 12px; }
+  h2, h3, p { margin: 0; }
+  h2 { font-size: 16px; font-weight: 600; }
+  h3 { font-size: 12px; font-weight: 600; color: var(--muted-foreground); margin-bottom: 8px; }
+  .muted { color: var(--muted-foreground); }
+  .small { font-size: 12px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Buttons & Inputs */
+  .ui-button, .ui-input { font: inherit; color: inherit; }
+  .ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 32px;
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius) - 2px);
+    background: transparent;
+    padding: 4px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .ui-button svg { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.5; }
+  .ui-button:not(:disabled) { cursor: pointer; }
+  .ui-button:disabled { opacity: .45; }
+  .ui-button[data-variant=outline] {
+    border-color: var(--border);
+    background: var(--card);
+  }
+  .ui-button[data-variant=default] {
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border-color: color-mix(in oklch, var(--primary) 80%, transparent);
+    font-weight: 550;
+  }
+  .ui-button[data-variant=default]:hover:not(:disabled) {
+    color: var(--primary-foreground);
+    background: color-mix(in oklch, var(--primary) 88%, var(--foreground));
+  }
+  .ui-button[data-size=icon] { width: 32px; padding: 0; }
+  .ui-button:hover:not(:disabled):not([data-variant=default]) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .ui-button[aria-pressed=true]:not([data-variant=default]) {
+    background: color-mix(in oklch, var(--primary) 13%, var(--card));
+    color: var(--primary);
+    border-color: color-mix(in oklch, var(--primary) 34%, var(--border));
+  }
+  .ui-input {
+    height: 32px;
+    min-width: 0;
+    border: 1px solid var(--input);
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--card);
+    padding: 4px 8px;
+    font-size: 12.5px;
+  }
+  .ui-input::placeholder { color: var(--muted-foreground); }
+  :where(button, a, input, select, summary, canvas):focus-visible {
+    outline: 2.5px solid color-mix(in oklch, var(--ring) 65%, transparent);
+    outline-offset: 1px;
+  }
+  .ui-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Header search & actions */
+  .header-actions { gap: 8px; flex-wrap: nowrap; }
+  .search-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+  .search-wrap input { width: clamp(12em, 22vw, 22em); padding-inline-end: 26px; }
+  .kbd-hint {
+    position: absolute;
+    right: 7px;
+    pointer-events: none;
+    font: 550 10.5px/1 var(--mono);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 4.5px;
+    background: var(--muted);
+  }
+  .controls { gap: 4px; }
+  .controls button { height: 32px; white-space: nowrap; }
+
+  /* Layer navigation */
+  nav { display: grid; gap: 2px; }
+  nav .ui-button {
+    position: relative;
+    justify-content: space-between;
+    padding: 4px 8px;
+    white-space: nowrap;
+    font-size: 12.5px;
+    border-radius: 6px;
+  }
+  nav .ui-button .nav-count {
+    font: 500 11px/1 var(--mono);
+    color: var(--muted-foreground);
+  }
+  nav .ui-button:hover {
+    color: var(--sidebar-accent-foreground);
+    background: var(--sidebar-accent);
+  }
+  nav .ui-button[aria-pressed=true] {
+    font-weight: 650;
+    color: var(--primary);
+    background: var(--sidebar-accent);
+    border-inline-start: 2px solid var(--primary);
+    padding-inline-start: 7px;
+  }
+  nav .ui-button[aria-pressed=true] .nav-count {
+    color: var(--primary);
+  }
+  .sidebar :focus-visible { --ring: var(--sidebar-ring); }
+
+  /* Catalog list */
+  .catalog {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--sidebar-border);
+    padding-top: 8px;
+  }
+  .catalog details {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .catalog details[open]::details-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .catalog summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 8px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    list-style: none;
+  }
+  .catalog summary::-webkit-details-marker { display: none; }
+  .catalog summary > span:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-block-start: 1px solid currentColor;
+    border-inline-end: 1px solid currentColor;
+    transform: rotate(45deg);
+    margin-inline-end: 8px;
+    vertical-align: 2px;
+  }
+  .catalog details[open] summary > span:first-child::before { transform: rotate(135deg); }
+  .catalog-list {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-height: 0;
+    max-height: clamp(96px, calc(100dvh - 416px), 680px);
+    overflow: auto;
+    padding-right: 2px;
+  }
+  .catalog-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    justify-items: start;
+    text-align: left;
+    gap: 1px;
+    overflow-wrap: anywhere;
+    padding: 4px 8px;
+    border-radius: 6px;
+    min-height: 0;
+  }
+  .catalog-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+  .catalog-row strong {
+    font-size: 13.5px;
+    line-height: 1.3;
+  }
+  .catalog-row .row-tag {
+    font: 500 10.5px/1 var(--mono);
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+  .catalog-row .row-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    line-height: 1.3;
+  }
+  .catalog .pager {
+    margin: 6px 0 0;
+    padding: 6px 4px 0;
+    border-top: 1px solid var(--sidebar-border);
+    justify-content: space-between;
+    gap: 4px;
+    font: 11px var(--mono);
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+
+  /* Workspace grid */
+  .workspace {
+    --canvas-height: clamp(360px, calc(100dvh - 224px), 1152px);
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) clamp(264px, 21vw, 320px);
+    flex: 1 1 auto;
+  }
+  .catalog, .map-pane, .inspector { min-width: 0; }
+
+  /* Map card */
+  .map-pane { overflow: hidden; display: flex; flex-direction: column; }
+  .map-status {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    min-height: 48px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    gap: 8px;
+  }
+  .map-status-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .map-controls { flex-wrap: wrap; gap: 4px; }
+  .map-controls .ui-button { font-size: 12px; }
+  .zoom-controls { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; }
+  .zoom-controls .ui-button { border: 0; border-radius: 0; min-height: 30px; }
+  .zoom-controls .ui-button + .ui-button { border-inline-start: 1px solid var(--border); }
+  .zoom-controls .ui-button:first-child { border-radius: 5px 0 0 5px; }
+  .zoom-controls .ui-button:last-child { border-radius: 0 5px 5px 0; }
+  .zoom-controls .ui-button:focus-visible { z-index: 1; }
+
+  /* Segmented control for Space Group t/k filter */
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: calc(var(--radius) - 2px);
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    gap: 1px;
+  }
+  .seg-group button {
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 550 11.5px/1 var(--sans);
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-group button:hover { color: var(--foreground); }
+  .seg-group button[aria-pressed=true] {
+    background: var(--card);
+    color: var(--foreground);
+  }
+  .seg-group button em { font-family: var(--serif); font-style: italic; font-weight: 700; }
+
+  .canvas-stage { position: relative; }
+  .map-canvas {
+    display: block;
+    width: 100%;
+    height: var(--canvas-height);
+    cursor: grab;
+    touch-action: none;
+    background: var(--background);
+  }
+  .map-canvas[data-node-hover] { cursor: pointer; }
+  .map-canvas:active { cursor: grabbing; }
+  .map-canvas:focus-visible { outline-offset: -2px; }
+  .canvas-hint {
+    position: absolute;
+    left: 16px;
+    bottom: 8px;
+    pointer-events: none;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    background: var(--background);
+    padding: 0 4px;
+  }
+
+  .map-caption {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted-foreground);
+    gap: 4px 16px;
+  }
+  .map-families { flex-wrap: wrap; gap: 4px 8px; }
+  .family-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 500 11.5px/1.3 var(--sans);
+    cursor: default;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .family-chip:hover {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+  .map-key {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend { flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .stroke { display: inline-block; width: 15px; vertical-align: middle; border-top: 2px solid var(--muted-foreground); }
+  .stroke.supergroup { border-color: var(--graph-supergroup); }
+  .stroke.subgroup { border-color: var(--graph-subgroup); }
+  .stroke.dashed { border-top: 2px dashed var(--graph-cross); }
+  .legend-link {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--muted-foreground);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .legend-link:hover { color: var(--foreground); }
+
+  /* Inspector panel */
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    border-inline-start: 1px solid var(--border);
+    background: var(--card);
+  }
+  .inspector-head {
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .inspector-body {
+    padding: 16px;
+    max-height: calc(var(--canvas-height) + 48px);
+    overflow: auto;
+  }
+  .hero-card {
+    padding: 0 0 12px 12px;
+    border-inline-start: 2px solid var(--group-accent, var(--primary));
+    margin-bottom: 12px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .selected-group {
+    color: var(--foreground);
+    font-size: 24px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+  .selected-group.is-fsg {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 650;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 4px;
+  }
+  .hero-badge {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .hero-badge.mono { font-family: var(--mono); color: var(--muted-foreground); }
+  .map-selection { color: var(--muted-foreground); margin-top: 4px; font-size: 12px; }
+
+  /* Structured crystallographic properties grid */
+  .prop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    margin-bottom: 16px;
+    border-block-end: 1px solid var(--border);
+  }
+  .prop-cell {
+    padding: 8px 0;
+    border-block-start: 1px solid var(--border);
+    min-width: 0;
+  }
+  .prop-cell.span-2 { grid-column: 1 / -1; }
+  .prop-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .prop-val {
+    display: block;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+  }
+  .prop-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .prop-tag {
+    font-size: 12px;
+    color: var(--secondary-foreground);
+  }
+  .prop-tag.highlight {
+    font-weight: 600;
+  }
+
+  /* Relation rows */
+  .relation-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .relation-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .relation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .relation-header h3 { margin: 0; }
+  .relation-list { display: grid; gap: 4px; }
+  .relation-row {
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 4px 8px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    border-radius: 6px;
+    border: 1px solid transparent;
+  }
+  .relation-row:hover {
+    border-color: var(--border);
+  }
+  .relation-row .ui-badge {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    margin-top: 0;
+  }
+  .relation-target { min-width: 0; display: grid; gap: 2px; }
+  .relation-name { font-size: 13px; line-height: 1.3; }
+  .relation-id { font-family: var(--mono); font-size: 11px; color: var(--muted-foreground); margin-left: 5px; font-weight: 450; }
+  .operation-change {
+    display: block;
+    font-family: var(--serif);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .operation-change.gain { color: var(--graph-supergroup); }
+  .operation-change.loss { color: var(--graph-subgroup); }
+  .self-embed-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .self-embed-chip {
+    font-size: 11.5px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+  }
+  .ext-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .ext-link:hover { background: var(--accent); border-color: var(--input); }
+
+  /* Footer */
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 8px var(--gutter);
+    border-top: 1px solid var(--border);
+    background: var(--background);
+  }
+  footer p { font-size: 11.5px; line-height: 1.45; }
+  .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; white-space: nowrap; }
+  footer a, footer button.link-btn {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--foreground) 35%, transparent);
+    text-underline-offset: 3px;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  footer a:hover, footer button.link-btn:hover { text-decoration-color: var(--primary); color: var(--primary); }
+
+  /* Popover quick menu */
+  .relation-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(368px, calc(100vw - 16px));
+    max-height: min(500px, calc(100dvh - 16px));
+    overflow: auto;
+    padding: 10px;
+    color: var(--popover-foreground);
+    background: var(--popover);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+  }
+  .relation-menu-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .relation-menu-title strong { overflow-wrap: anywhere; font-size: 13px; }
+  .relation-menu-body { display: grid; gap: 4px; }
+  .relation-menu-body > button, .relation-menu-body > a {
+    justify-content: space-between;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .relation-menu input { width: 100%; }
+  .relation-menu .pager { margin-top: 4px; justify-content: space-between; }
+
+  /* Reference & Methodology Modal */
+  dialog.ref-dialog {
+    width: min(760px, calc(100vw - 24px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  dialog.ref-dialog::backdrop {
+    background: oklch(.12 .015 255 / 52%);
+    backdrop-filter: blur(3px);
+  }
+  .ref-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklch, var(--muted) 45%, var(--card));
+  }
+  .ref-head h2 { font-size: 15px; }
+  .ref-body {
+    padding: 16px 18px 20px;
+    overflow: auto;
+    max-height: calc(100dvh - 96px);
+    display: grid;
+    gap: 16px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .ref-section h3 {
+    font-size: 11.5px;
+    margin-bottom: 8px;
+    color: var(--primary);
+  }
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .ref-table th, .ref-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .ref-table th {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    font-weight: 650;
+  }
+  .ref-table td:first-child { white-space: nowrap; font-family: var(--serif); font-weight: 600; }
+  .ref-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 5px;
+  }
+  .ref-body a { color: var(--primary); text-underline-offset: 3px; }
+
+  details > summary { cursor: pointer; font-weight: 600; }
+  a { color: var(--foreground); text-underline-offset: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-button { transition: background-color .14s ease-out, color .14s ease-out, border-color .14s ease-out; }
+  }
+  @media (max-width: 980px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { position: static; height: auto; max-height: none; padding: 12px 12px 4px; gap: 8px; }
+    .brand { padding-bottom: 8px; }
+    nav { display: flex; overflow: auto; padding-bottom: 2px; }
+    nav .ui-button { flex-shrink: 0; }
+    .catalog-list { max-height: 220px; }
+    .workspace { --canvas-height: clamp(340px, 56dvh, 560px); }
+    .content, [data-sidebar-open=false] .content { min-height: 0; border-inline-start: 0; border-block-start: 1px solid var(--border); }
+    .canvas-hint { display: none; }
+  }
+  @media (max-width: 760px) {
+    :root { --gutter: 16px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .inspector { border-inline-start: 0; border-block-start: 1px solid var(--border); }
+    .inspector-body { max-height: none; }
+  }
+  @media (max-width: 600px) {
+    header { flex-wrap: wrap; gap: 8px; }
+    .header-actions { width: 100%; justify-content: space-between; }
+    .controls { flex: 1; min-width: 0; }
+    .search-wrap { flex: 1; }
+    .search-wrap input { width: 100%; }
+    .kbd-hint { display: none; }
+    .map-status, .map-caption { padding-inline: 12px; }
+    .map-canvas { height: clamp(320px, 52dvh, 480px); }
+  }
+</style>
+</head>
+<body>
+<main id="app-shell" data-sidebar-open="true">
+  <aside id="atlas-sidebar" class="sidebar" aria-label="Atlas navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/>
+          <line x1="12" y1="2" x2="12" y2="22" opacity=".6"/>
+          <line x1="3" y1="7" x2="21" y2="17" opacity=".6"/>
+          <line x1="21" y1="7" x2="3" y2="17" opacity=".6"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+        </svg>
+      </div>
+      <h1>3D Crystal Symmetry Atlas</h1>
+    </div>
+
+    <span class="sidebar-section-label">Symmetry layers</span>
+    <nav id="modes" aria-label="Symmetry group layers"></nav>
+
+    <section class="catalog" aria-label="Group catalog">
+      <details id="catalog" open>
+        <summary>
+          <span>Group catalog</span>
+          <span id="count" class="ui-badge" aria-live="polite"></span>
+        </summary>
+        <div class="catalog-list" id="body"></div>
+        <div class="pager">
+          <button id="back" class="ui-button" data-variant="outline" data-size="icon" type="button" aria-label="Previous page">‹</button>
+          <span id="page"></span>
+          <button id="next" class="ui-button" data-variant="outline" data-size="icon" type="button" aria-label="Next page">›</button>
+        </div>
+      </details>
+    </section>
+  </aside>
+
+  <div class="content">
+    <header>
+      <div class="view-heading">
+        <button id="sidebar-toggle" class="ui-button" data-variant="outline" data-size="icon" type="button" aria-label="Collapse navigation sidebar" aria-controls="atlas-sidebar" aria-expanded="true" title="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <line x1="9" y1="4" x2="9" y2="20"/>
+          </svg>
+        </button>
+        <h2 id="active-mode">Crystallographic point groups</h2>
+      </div>
+
+      <div class="header-actions">
+        <div class="controls" role="search">
+          <div class="search-wrap">
+            <input id="query" class="ui-input" type="search" aria-label="Filter or locate group by symbol, ITA, BNS, Schoenflies, or FSG label" placeholder="Symbol or group ID">
+            <span class="kbd-hint" aria-hidden="true">/</span>
+          </div>
+          <button id="locate" class="ui-button" data-variant="default" type="button">Locate</button>
+        </div>
+        <button id="open-ref" class="ui-button" type="button" title="Symmetry notation, methodology &amp; citations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span>Notation</span>
+        </button>
+        <button id="theme-toggle" class="ui-button" data-variant="outline" data-size="icon" type="button" aria-label="Switch color theme" title="Toggle light / dark theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section id="network" class="map-pane" aria-label="Subgroup hierarchy diagram">
+        <div class="map-status small">
+          <div class="map-status-left">
+            <span id="map-stats" class="ui-badge mono"></span>
+            <button id="map-spin" class="ui-button" data-variant="outline" type="button" hidden>← All 230 G₀ Clusters</button>
+          </div>
+          <div class="map-controls" aria-label="Diagram controls">
+            <div id="kind-group" class="seg-group" role="group" aria-label="Space group subgroup type filter" hidden>
+              <button type="button" data-kind="" aria-pressed="true" title="All maximal t- and k-type edges">All</button>
+              <button type="button" data-kind="t" aria-pressed="false" title="Translationengleiche: preserves translation subgroup T"><em>t</em> · lattice</button>
+              <button type="button" data-kind="k" aria-pressed="false" title="Klassengleiche: preserves crystal class / point group"><em>k</em> · class</button>
+            </div>
+            <div class="zoom-controls" role="group" aria-label="Zoom and fit">
+              <button id="map-minus" class="ui-button" data-size="icon" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button>
+              <button id="map-plus" class="ui-button" data-size="icon" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
+              <button id="map-fit" class="ui-button" type="button" title="Fit diagram to viewport (Home)">Fit</button>
+            </div>
+            <button id="map-reset-layout" class="ui-button" type="button" hidden title="Restore default crystal-system layout">Reset</button>
+            <button id="map-cross" class="ui-button" type="button" aria-pressed="false" title="Toggle dashed cross-layer projection links">Cross-layer</button>
+            <button id="map-export" class="ui-button" type="button" title="Export current view as high-DPI PNG figure">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>PNG</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas class="map-canvas" id="map" tabindex="0" aria-label="Interactive crystal symmetry subgroup network. Use arrow keys to pan, plus and minus to zoom, Home to fit view, or search to locate a group."></canvas>
+          <div class="canvas-hint" aria-hidden="true">Drag cards or crystal-system hulls · Scroll to zoom · Right-click for quick menu</div>
+        </div>
+
+        <div class="map-caption small">
+          <div class="map-families" id="map-families" aria-label="Crystal system color legend"></div>
+          <div class="legend" aria-label="Edge and operation legend">
+            <span class="legend-item"><i class="stroke supergroup"></i>Supergroup</span>
+            <span class="legend-item"><i class="stroke subgroup"></i>Subgroup</span>
+            <span class="legend-item"><i class="stroke dashed"></i>Cross-layer</span>
+            <button id="legend-ops-btn" type="button" class="legend-link" title="Open IUCr operation notation reference">+ Gained · − Lost ops</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-labelledby="relation-title">
+        <div class="inspector-head">
+          <h2 id="relation-title">Group inspector</h2>
+          <button id="relation-back" class="ui-button" data-variant="outline" type="button" hidden>‹ Back</button>
+        </div>
+        <div class="inspector-body">
+          <div id="hero-card" class="hero-card" hidden>
+            <div class="hero-top">
+              <h3 id="selected-group" class="selected-group"></h3>
+            </div>
+            <div id="hero-badges" class="hero-badges"></div>
+            <p id="map-selection" class="map-selection" aria-live="polite"></p>
+          </div>
+          <p id="map-selection-empty" class="map-selection" aria-live="polite" hidden></p>
+          <div id="group-props" class="prop-grid" hidden></div>
+          <div id="relations"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="small muted">
+      <p id="scope"></p>
+      <div class="footer-links">
+        <button id="footer-ref" class="link-btn" type="button">Notation &amp; Provenance</button>
+        <span aria-hidden="true">·</span>
+        <a href="README.md">README</a>
+        <span aria-hidden="true">·</span>
+        <a id="table-link">Catalog CSV</a>
+        <span id="edge-download"><span aria-hidden="true">·</span> <a id="edge-link">Relations CSV</a></span>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<div id="relation-menu" class="relation-menu" popover="manual" role="dialog" aria-labelledby="relation-menu-label">
+  <div class="relation-menu-title">
+    <strong id="relation-menu-label"></strong>
+    <button id="relation-menu-close" class="ui-button" data-size="icon" type="button" aria-label="Close quick menu">×</button>
+  </div>
+  <div id="relation-menu-body" class="relation-menu-body"></div>
+</div>
+
+<dialog id="reference-dialog" class="ref-dialog" aria-labelledby="ref-dialog-title">
+  <div class="ref-head">
+    <h2 id="ref-dialog-title">Symmetry Notation, Methodology &amp; Data Provenance</h2>
+    <button id="ref-close" class="ui-button" data-size="icon" type="button" aria-label="Close reference dialog">×</button>
+  </div>
+  <div class="ref-body">
+    <section class="ref-section">
+      <h3>Symmetry Operation Symbols (IUCr Conventions)</h3>
+      <table class="ref-table">
+        <thead><tr><th>Symbol</th><th>Definition</th></tr></thead>
+        <tbody>
+          <tr><td>C<sub>n</sub></td><td>Proper <em>n</em>-fold rotation (2π/<em>n</em>); coefficient gives the number of distinct operations in the coset difference.</td></tr>
+          <tr><td>σ</td><td>Mirror reflection plane.</td></tr>
+          <tr><td>i</td><td>Spatial inversion through a center of symmetry (<span class="sym"><span class="hm-bar">1</span></span>).</td></tr>
+          <tr><td>iC<sub>n</sub></td><td>Improper rotoinversion (<span class="sym"><span class="hm-bar">3</span>, <span class="hm-bar">4</span>, <span class="hm-bar">6</span></span>).</td></tr>
+          <tr><td>C̃<sub>n</sub>, σ̃</td><td>Non-symmorphic screw rotation and glide reflection operations, counted modulo pure lattice translations.</td></tr>
+          <tr><td>′ , Θ</td><td>Time-reversal (anti-unitary) operation in Shubnikov magnetic groups.</td></tr>
+          <tr><td>U<sub>−</sub></td><td>Collinear spin-flip operation reversing magnetic moment orientation along the spin axis (after quotienting the continuous pure-spin subgroup).</td></tr>
+          <tr><td>{E | τ}</td><td>Non-trivial fractional translation component (e.g., antitranslation in Type IV magnetic groups).</td></tr>
+          <tr><td>T<sup>G</sup> ∖ T<sup>H</sup></td><td>Pure lattice translations present in supergroup <em>G</em> and lost in a <em>klassengleiche</em> (<em>k</em>-type) subgroup <em>H</em>.</td></tr>
+          <tr><td>+ / −</td><td>From the selected group, <strong>+</strong> marks operations gained when ascending to a maximal supergroup (green); <strong>−</strong> marks operations lost when descending to a maximal subgroup (red). Arrows always point from supergroup to subgroup.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ref-section">
+      <h3>Subgroup Classification &amp; Layer Scope</h3>
+      <table class="ref-table">
+        <thead><tr><th>Layer</th><th>Types</th><th>Verified Relation Coverage &amp; Boundaries</th></tr></thead>
+        <tbody>
+          <tr><td>Crystallographic Point Groups</td><td class="mono">32</td><td>80 maximal proper subgroup type relations derived directly from rotation-matrix closure (spglib). Parent indices PG 1–32 follow Bilbao SPGENPOS.</td></tr>
+          <tr><td>Crystallographic Space Groups</td><td class="mono">230</td><td>2,058 type relations aggregated from 8,867 PyXtal <em>t</em>-type (<em>translationengleiche</em>, same lattice <em>T</em>) and <em>k</em>-type (<em>klassengleiche</em>, same crystal class) maximal embeddings. Does not exhaust arbitrary cell enlargements.</td></tr>
+          <tr><td>Magnetic Point Groups</td><td class="mono">122</td><td>459 maximal proper subgroup type relations across Type I (colorless, 32), Type II (gray, 32), and Type III (black–white, 58) Shubnikov classes, merged by MPG ID.</td></tr>
+          <tr><td>Magnetic Space Groups</td><td class="mono">1,651</td><td>10,109 identified type relations across BNS Types I–IV, restricted to maximal subgroups preserving the unprimed pure translation lattice. 27 enumerated embeddings unrecognized by spglib are tabulated separately; magnetic supercells are excluded.</td></tr>
+          <tr><td>Spin Point-Group Projections</td><td class="mono">157</td><td>Cataloged by pairing the spin-side point group (Schoenflies) with the spatial <em>G</em><sub>0</sub> crystallographic point group across 130,060 FindSpinGroup labels. One projection pair may correspond to multiple distinct spin–space operation couplings.</td></tr>
+          <tr><td>Spin Space Groups (SSG)</td><td class="mono">130,065</td><td>Grouped into 230 <em>G</em><sub>0</sub> spatial clusters. Verified subgroup edges cover all 1,421 collinear (<code>.L</code>) labels preserving the pure translation lattice (8,436 type relations from 9,836 verified embeddings). SSG→MSG links are omitted because they depend on fixing spin orientation relative to the crystal lattice.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ref-section">
+      <h3>Primary Data Sources &amp; Citations</h3>
+      <ul class="ref-list">
+        <li><strong>IUCr Nomenclature:</strong> <a href="https://www.iucr.org/who-we-are/commissions/commission-on-crystallographic-nomenclature/published-reports/symsym" target="_blank" rel="noopener">Symmetry Elements and Operations</a> &amp; <a href="https://symmdb.iucr.org/" target="_blank" rel="noopener">International Tables Symmetry Database</a>.</li>
+        <li><strong>spglib v2.6.0:</strong> Space-group and magnetic-space-group operations (<a href="https://spglib.readthedocs.io/en/v2.6.0/api/python-api.html" target="_blank" rel="noopener">spglib Python API</a>).</li>
+        <li><strong>PyXtal (commit <code>653fcfd</code>):</strong> Tabulated <code>t_subgroup.json</code> / <code>k_subgroup.json</code> maximal space-group embeddings (<a href="https://github.com/qzhu2017/PyXtal/tree/653fcfd049c2e4c06004cee70885b2d9e6b13faf/pyxtal/database" target="_blank" rel="noopener">PyXtal database</a>).</li>
+        <li><strong>Litvin Magnetic Tables:</strong> <a href="https://www.iucr.org/what-we-do/publications/books/Magnetic-Group-Tables" target="_blank" rel="noopener">Magnetic Group Tables (IUCr)</a>.</li>
+        <li><strong>FindSpinGroup v0.16.5 &amp; Spin-Group Theory:</strong> <a href="https://pypi.org/project/findspingroup/0.16.5/" target="_blank" rel="noopener">FindSpinGroup 0.16.5</a>; X. Chen <em>et al.</em>, <a href="https://doi.org/10.1103/PhysRevX.14.031038" target="_blank" rel="noopener"><em>Phys. Rev. X</em> 14, 031038 (2024)</a>; Z. Xiao <em>et al.</em>, <a href="https://doi.org/10.1103/PhysRevX.14.031037" target="_blank" rel="noopener"><em>Phys. Rev. X</em> 14, 031037 (2024)</a>.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<script id="atlas-data" type="application/json">__ATLAS_DATA__</script>
+__ATLAS_SPIN__
+<script>
+__ATLAS_MAP__
+</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById("atlas-data").textContent);
+  const byId = id => document.getElementById(id);
+
+  // Exact crystallographic point-group metadata (IUCr Vol. A):
+  // [Schoenflies, Laue class, centrosymmetric, enantiomorphic (Sohncke), polar]
+  const POINT_META = {
+    "1":     ["C1",  "-1",    false, true,  true ],
+    "-1":    ["Ci",  "-1",    true,  false, false],
+    "2":     ["C2",  "2/m",   false, true,  true ],
+    "m":     ["Cs",  "2/m",   false, false, true ],
+    "2/m":   ["C2h", "2/m",   true,  false, false],
+    "222":   ["D2",  "mmm",   false, true,  false],
+    "mm2":   ["C2v", "mmm",   false, false, true ],
+    "mmm":   ["D2h", "mmm",   true,  false, false],
+    "4":     ["C4",  "4/m",   false, true,  true ],
+    "-4":    ["S4",  "4/m",   false, false, false],
+    "4/m":   ["C4h", "4/m",   true,  false, false],
+    "422":   ["D4",  "4/mmm", false, true,  false],
+    "4mm":   ["C4v", "4/mmm", false, false, true ],
+    "-42m":  ["D2d", "4/mmm", false, false, false],
+    "4/mmm": ["D4h", "4/mmm", true,  false, false],
+    "3":     ["C3",  "-3",    false, true,  true ],
+    "-3":    ["C3i", "-3",    true,  false, false],
+    "32":    ["D3",  "-3m",   false, true,  false],
+    "3m":    ["C3v", "-3m",   false, false, true ],
+    "-3m":   ["D3d", "-3m",   true,  false, false],
+    "6":     ["C6",  "6/m",   false, true,  true ],
+    "-6":    ["C3h", "6/m",   false, false, false],
+    "6/m":   ["C6h", "6/m",   true,  false, false],
+    "622":   ["D6",  "6/mmm", false, true,  false],
+    "6mm":   ["C6v", "6/mmm", false, false, true ],
+    "-6m2":  ["D3h", "6/mmm", false, false, false],
+    "6/mmm": ["D6h", "6/mmm", true,  false, false],
+    "23":    ["T",   "m-3",   false, true,  false],
+    "m-3":   ["Th",  "m-3",   true,  false, false],
+    "432":   ["O",   "m-3m",  false, true,  false],
+    "-43m":  ["Td",  "m-3m",  false, false, false],
+    "m-3m":  ["Oh",  "m-3m",  true,  false, false],
+  };
+
+  const CENTERING_NAMES = {
+    P: "Primitive (P)",
+    C: "Base-centered (C)",
+    A: "Base-centered (A)",
+    B: "Base-centered (B)",
+    I: "Body-centered (I)",
+    F: "Face-centered (F)",
+    R: "Rhombohedral (R)",
+  };
+
+  const MSG_TYPES = {
+    "1": ["Type I · Colorless", "Ordinary space group M = G (no time reversal)"],
+    "2": ["Type II · Gray", "Paramagnetic group M = G + ΘG"],
+    "3": ["Type III · Equitranslational", "Black–white group M = H + Θ(G ∖ H), same Bravais lattice"],
+    "4": ["Type IV · Antitranslation", "Black–white group M = H + ΘτH with magnetic supercell"],
+  };
+
+  const modes = {
+    point: {
+      title: "Crystallographic point groups",
+      nav: "Point groups",
+      count: "32",
+      table: "point_groups",
+      edges: "point_group_edges",
+      scope: "All 32 crystallographic point groups (PG 1–32); edges denote maximal proper subgroup types."
+    },
+    space: {
+      title: "Crystallographic space groups",
+      nav: "Space groups",
+      count: "230",
+      table: "space_groups",
+      edges: "space_group_edges",
+      scope: "All 230 ITA space groups; edges aggregate PyXtal t- and k-type maximal embeddings (2,058 type relations; non-exhaustive for arbitrary supercells)."
+    },
+    mpoint: {
+      title: "Magnetic point groups",
+      nav: "Magnetic point groups",
+      count: "122",
+      table: "magnetic_point_groups",
+      edges: "magnetic_point_group_edges",
+      scope: "All 122 Shubnikov magnetic point groups (Types I–III); edges denote maximal proper subgroup types merged by MPG ID."
+    },
+    mag: {
+      title: "Magnetic space groups",
+      nav: "Magnetic space groups",
+      count: "1,651",
+      table: "magnetic_space_groups",
+      edges: "magnetic_space_group_edges",
+      scope: "All 1,651 BNS magnetic space groups; edges cover maximal subgroups preserving the unprimed pure translation lattice (27 unresolved embeddings listed in a separate CSV)."
+    },
+    spoint: {
+      title: "Spin point-group projections",
+      nav: "Spin point projections",
+      count: new Intl.NumberFormat("en").format(data.spoint.nodes.length),
+      table: "spin_point_projections",
+      scope: "Cataloged by pairing spin-side point group (Schoenflies) with spatial G₀ point group across 130,060 FindSpinGroup labels; inspect individual SSGs for full spin–space couplings."
+    },
+    spin: {
+      title: "Spin space groups",
+      nav: "Spin space groups",
+      count: "130,065",
+      table: "spin_space_group_catalog",
+      edges: "spin_space_group_edges",
+      scope: "130,065 FindSpinGroup labels grouped by 230 G₀ clusters. Verified edges cover all 1,421 collinear (.L) groups preserving the pure translation lattice."
+    }
+  };
+
+  const defaults = { point: "6/mmm", space: "194", mpoint: "27.2.101", mag: "63.457", spoint: "1", spin: "194.164.1.1.L" };
+  const lookups = {};
+  for (const key of Object.keys(modes)) if (key !== "spin") lookups[key] = new Map(data[key].nodes.map(row => [row[0], row]));
+
+  const spinFamilies = new Map();
+  function loadSpinFamily(parent) {
+    if (!spinFamilies.has(parent) && data.spinFamilies[parent]) {
+      const rows = JSON.parse(byId("spin-" + parent).textContent).map(([kernel, suffix, acc, wave, projection]) =>
+        [parent + "." + kernel + "." + suffix, parent, kernel, acc, wave, projection]);
+      spinFamilies.set(parent, { rows, lookup: new Map(rows.map(row => [row[0], row])) });
+    }
+    return spinFamilies.get(parent);
+  }
+  const spinRows = parent => loadSpinFamily(parent).rows;
+  const spaceIds = data.space.nodes.map(row => row[0]);
+  function spinOverviewPage(start, end) {
+    const result = [];
+    let offset = 0;
+    for (const id of spaceIds) {
+      const count = data.spinFamilies[id][0];
+      if (offset + count > start) result.push(...spinRows(id).slice(Math.max(0, start - offset), end - offset));
+      offset += count;
+      if (offset >= end) break;
+    }
+    return result;
+  }
+  let allSpinRows;
+  const rowsFor = (mode, family) => mode !== "spin" ? data[mode].nodes :
+    (family ? spinRows(family) : (allSpinRows ??= spaceIds.flatMap(spinRows)));
+  lookups.spin = { get: id => loadSpinFamily(id.split(".", 1)[0])?.lookup.get(id) };
+
+  const query = byId("query"), kindGroup = byId("kind-group"), modesBar = byId("modes"), relations = byId("relations");
+  const state = { mode: "point", selected: "6/mmm", page: 0, cross: false, spinFamily: null, highlighted: false, kind: "" };
+  const network = atlasNetwork(data, lookups, spinRows);
+  const plot = createAtlasMap(byId("map"), chooseNode, (node, event) => {
+    if (!node.extra && node.mode !== "spin-family") selectGroup(node.id);
+    openNodeMenu(node, event);
+  });
+
+  const catalog = byId("catalog"), groupHeading = byId("selected-group");
+  const heroCard = byId("hero-card"), heroBadges = byId("hero-badges");
+  const groupProps = byId("group-props"), emptyMsg = byId("map-selection-empty");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const compact = window.matchMedia("(max-width: 980px)");
+  catalog.open = !compact.matches;
+
+  const relationMenu = byId("relation-menu"), menuBody = byId("relation-menu-body");
+  const relationBack = byId("relation-back");
+  const refDialog = byId("reference-dialog");
+  const jumps = [];
+  const mapSpin = byId("map-spin"), mapCross = byId("map-cross"), resetLayout = byId("map-reset-layout");
+  const limit = 16;
+
+  const element = (tag, text, className) => {
+    const item = document.createElement(tag);
+    if (text !== undefined) item.textContent = text;
+    if (className) item.className = className;
+    return item;
+  };
+
+  const symbolNode = (raw, kind = "hm", className = "sym") => {
+    const span = document.createElement("span");
+    if (className) span.className = className;
+    span.append(renderRichSymbol(raw, kind));
+    return span;
+  };
+
+  const normalize = value => String(value)
+    .replace(/([1-6])\u0305/g, "-$1")
+    .replace(/[₀-₉]/g, ch => "_" + (ch.charCodeAt(0) - 0x2080))
+    .toLowerCase()
+    .replace(/[′’]/g, "'")
+    .replace(/−/g, "-")
+    .replace(/\s+/g, "");
+
+  const displayPlain = (mode, id) => {
+    const values = lookups[mode].get(id);
+    if (!values) return id;
+    if (mode === "point") return plainGroupSymbol(id);
+    if (mode === "spoint") return values[1] + " · G₀ " + plainGroupSymbol(values[2]);
+    if (mode === "spin") return id;
+    return plainGroupSymbol(values[1]) + " · " + id;
+  };
+
+  const displayFragment = (mode, id) => {
+    const frag = document.createDocumentFragment();
+    const values = lookups[mode].get(id);
+    if (!values) { frag.append(id); return frag; }
+    if (mode === "point") {
+      frag.append(symbolNode(id, "hm"));
+      return frag;
+    }
+    if (mode === "spoint") {
+      frag.append(symbolNode(values[1], "schoenflies"), " · ", symbolNode(values[2], "hm"));
+      return frag;
+    }
+    if (mode === "spin") {
+      frag.append(element("span", id, "mono"));
+      return frag;
+    }
+    frag.append(symbolNode(values[1], "hm"), element("span", id, "relation-id"));
+    return frag;
+  };
+
+  function getPointSymbol(mode, id) {
+    const row = lookups[mode]?.get(id);
+    if (!row) return null;
+    if (mode === "point") return row[0];
+    if (mode === "space" || mode === "spin-family") return row[2];
+    if (mode === "mpoint") return row[2];
+    if (mode === "mag") return lookups.mpoint.get(row[3])[2];
+    if (mode === "spoint") return row[2];
+    if (mode === "spin") return lookups.space.get(row[1])[2];
+    return null;
+  }
+
+  function magneticPointType(symbol) {
+    if (symbol.endsWith("1'")) return ["Type II · Gray", "Contains pure time reversal Θ (M = G + ΘG)"];
+    if (symbol.includes("'")) return ["Type III · Black–White", "Anti-unitary subgroup M = H + Θ(G ∖ H)"];
+    return ["Type I · Colorless", "Ordinary crystallographic point group (no Θ)"];
+  }
+
+  function spinConfigInfo(label) {
+    const suffix = label.split(".")[4] ?? "";
+    if (suffix === "L") return ["Collinear (.L)", "1D magnetic moments; continuous axial spin symmetry"];
+    if (suffix === "P" || suffix === "P1" || suffix === "P2") return ["Coplanar (." + suffix + ")", "2D magnetic moments; pure spin mirror symmetry"];
+    return ["Non-coplanar", "3D non-coplanar spin arrangement"];
+  }
+
+  function navigate(mode, selected, family = null, center = Boolean(selected)) {
+    closeMenu();
+    state.mode = mode;
+    state.selected = (selected && lookups[mode].get(selected)) ? selected :
+      (family ? spinRows(family)[0][0] : defaults[mode] ?? data[mode].nodes[0][0]);
+    state.spinFamily = mode === "spin" ? (selected ? lookups.spin.get(state.selected)[1] : family) : null;
+    state.page = selected ? Math.max(0, Math.floor(rowsFor(mode, state.spinFamily).findIndex(row => row[0] === state.selected) / limit)) : 0;
+    state.highlighted = Boolean(selected);
+    state.kind = "";
+    syncKindButtons();
+    query.value = "";
+    render();
+    if (center) plot.select(mode + ":" + state.selected, true);
+  }
+
+  function action(label, handler) {
+    const button = element("button", label, "ui-button");
+    button.type = "button";
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  const groupBy = (rows, column) => {
+    const groups = new Map();
+    for (const row of rows) {
+      if (!groups.has(row[column])) groups.set(row[column], []);
+      groups.get(row[column]).push(row[0]);
+    }
+    return key => groups.get(key) ?? [];
+  };
+  const spacesFor = groupBy(data.space.nodes, 2);
+  const magneticPointsFor = groupBy(data.mpoint.nodes, 2);
+  const magneticByPoint = groupBy(data.mag.nodes, 3);
+  const magneticBySpace = groupBy(data.mag.nodes, 4);
+  const projectionsFor = groupBy(data.spoint.nodes, 2);
+
+  const spinParents = new Map(), spinChildren = new Map();
+  for (const edge of data.spin.edges) {
+    const [parent, child] = edge;
+    if (!spinParents.has(child)) spinParents.set(child, []);
+    if (!spinChildren.has(parent)) spinChildren.set(parent, []);
+    spinParents.get(child).push(edge);
+    spinChildren.get(parent).push(edge);
+  }
+  const spinTotal = spaceIds.reduce((total, id) => total + data.spinFamilies[id][0], 0);
+  const kernelFamilies = new Map();
+  for (const id of spaceIds) {
+    for (const kernel of Object.keys(data.spinFamilies[id][1])) {
+      if (!kernelFamilies.has(kernel)) kernelFamilies.set(kernel, []);
+      kernelFamilies.get(kernel).push(id);
+    }
+  }
+
+  function categories({ mode, id }) {
+    const result = [];
+    const add = (targetMode, title, ids) => {
+      if (ids.length) result.push({ mode: targetMode, title, count: ids.length, ids: () => ids });
+    };
+    const addSpin = (title, parents, count, match = () => true) => {
+      if (count) result.push({
+        mode: "spin", title, count,
+        ids: () => parents.flatMap(parent => spinRows(parent).filter(match).map(row => row[0]))
+      });
+    };
+    const addParentSpin = (title, parents) => {
+      addSpin(title, parents, parents.reduce((total, parent) => total + data.spinFamilies[parent][0], 0));
+    };
+    const row = lookups[mode]?.get(id);
+    if (mode === "point") {
+      const spaces = spacesFor(id), magneticPoints = magneticPointsFor(id);
+      add("space", "Space Groups (G/T)", spaces);
+      add("mpoint", "Magnetic Point Groups (spatial proj.)", magneticPoints);
+      add("mag", "Magnetic Space Groups (via MPG)", magneticPoints.flatMap(magneticByPoint));
+      add("spoint", "Spin Point Projections (via G₀)", projectionsFor(id));
+      addParentSpin("Spin Space Groups (via G₀)", spaces);
+    } else if (mode === "space" || mode === "spin-family") {
+      add("point", "Point Group (G/T)", [lookups.space.get(id)[2]]);
+      if (mode === "spin-family") add("space", "G₀ Spatial Space Group", [id]);
+      else add("mag", "Magnetic Space Groups (family SG)", magneticBySpace(id));
+      const [, , projections] = data.spinFamilies[id];
+      add("spoint", "Spin Point Projections (via G₀)", Object.keys(projections));
+      addParentSpin("Spin Space Groups (as G₀)", [id]);
+      if (mode === "space") {
+        const parents = kernelFamilies.get(id) ?? [];
+        const count = parents.reduce((total, parent) => total + data.spinFamilies[parent][1][id], 0);
+        addSpin("Spin Space Groups (as L₀)", parents, count, r => r[2] === id);
+      }
+    } else if (mode === "mpoint") {
+      add("point", "Spatial Point Group (unprimed)", [row[2]]);
+      add("mag", "Magnetic Space Groups (MPG class)", magneticByPoint(id));
+    } else if (mode === "mag") {
+      add("mpoint", "Magnetic Point Group", [row[3]]);
+      add("space", "Family Space Group", [row[4]]);
+      add("point", "Spatial Point Group (via MPG)", [lookups.mpoint.get(row[3])[2]]);
+    } else if (mode === "spoint") {
+      const parents = Object.keys(data.projectionFamilies[id]);
+      add("point", "Spatial Point Group (G₀)", [row[2]]);
+      add("space", "Spatial Space Groups (G₀)", parents);
+      addSpin("Spin Space Groups", parents, row[3], r => r[5] === id);
+    } else if (mode === "spin") {
+      add("spin", "Verified Collinear Supergroups", [...new Set((spinParents.get(id) ?? []).map(edge => edge[0]))]);
+      add("spin", "Verified Collinear Subgroups", [...new Set((spinChildren.get(id) ?? []).map(edge => edge[1]))]);
+      if (row[5]) add("spoint", "Spin Point-Group Projection", [row[5]]);
+      if (row[1] === row[2]) add("space", "G₀ and L₀ Spatial Component", [row[1]]);
+      else {
+        add("space", "G₀ Spatial Space Group", [row[1]]);
+        add("space", "L₀ Spin-Invariant Subgroup", [row[2]]);
+      }
+      add("point", "Spatial Point Group (of G₀)", [lookups.space.get(row[1])[2]]);
+    }
+    return result;
+  }
+
+  function jump(mode, id) {
+    if (state.mode !== mode || state.selected !== id || !state.highlighted) {
+      jumps.push([state.mode, state.highlighted ? state.selected : null, state.spinFamily]);
+    }
+    if (state.mode === mode && (mode !== "spin" || state.spinFamily === lookups.spin.get(id)[1])) {
+      closeMenu();
+      selectGroup(id, true);
+    } else navigate(mode, id);
+    const map = byId("map");
+    const bounds = map.getBoundingClientRect();
+    if (bounds.top >= window.innerHeight || bounds.bottom <= 0) map.scrollIntoView({ block: "center" });
+    map.focus({ preventScroll: true });
+  }
+
+  let menuAnchor;
+  function closeMenu(restoreFocus = false) {
+    if (!relationMenu.matches(":popover-open")) return;
+    relationMenu.hidePopover();
+    if (restoreFocus) menuAnchor?.focus({ preventScroll: true });
+  }
+  function placeMenu(x, y) {
+    const padding = 8;
+    const left = Math.max(padding, Math.min(x, document.documentElement.clientWidth - relationMenu.offsetWidth - padding));
+    const top = Math.max(padding, Math.min(y, window.innerHeight - relationMenu.offsetHeight - padding));
+    relationMenu.style.left = left + "px";
+    relationMenu.style.top = top + "px";
+  }
+
+  function appendGroupNotes(container, node) {
+    if (node.mode === "spoint") {
+      container.append(element("p", "Note: a single spin × G₀ point-group pair can correspond to multiple distinct spin–space operation couplings.", "small muted"));
+    }
+    if (node.mode === "spin") {
+      if (!lookups.spin.get(node.id)[5]) {
+        container.append(element("p", "Local identify-index lacks a verified spin point-group projection for this legacy label.", "small muted"));
+      }
+      const source = element("a", "Full spin–space operations on FindSpinGroup ↗", "ext-link");
+      source.href = "https://database.findspingroup.com/groups/" + encodeURIComponent(node.id) + "/";
+      source.target = "_blank";
+      source.rel = "noopener";
+      container.append(source);
+    }
+  }
+
+  function openNodeMenu(node, event, anchor = byId("map"), initialGroup) {
+    menuAnchor = anchor;
+    const rect = anchor.getBoundingClientRect();
+    const x = event ? event.clientX + 6 : rect.left;
+    const y = event ? event.clientY + 6 : Math.min(rect.bottom + 6, window.innerHeight - 8);
+    const titleEl = byId("relation-menu-label");
+    titleEl.replaceChildren();
+    if (node.mode === "spin-family") {
+      titleEl.append("G₀ Cluster · ", displayFragment("space", node.id));
+    } else {
+      titleEl.append(modes[node.mode].nav + " · ", displayFragment(node.mode, node.id));
+    }
+    const show = () => {
+      menuBody.replaceChildren();
+      for (const group of categories(node)) {
+        const count = plot.formatter.format(group.count);
+        const button = action(undefined, () => {
+          if (group.count === 1) jump(group.mode, group.ids()[0]);
+          else browse(group);
+        });
+        const left = element("span");
+        if (group.count === 1) left.append(group.title + " · ", displayFragment(group.mode, group.ids()[0]));
+        else left.textContent = group.title;
+        button.append(left, element("span", group.count === 1 ? "↗" : count + " ›", "ui-badge"));
+        menuBody.append(button);
+      }
+      appendGroupNotes(menuBody, node);
+      focusMenu();
+    };
+    function focusMenu() {
+      relationMenu.scrollTop = 0;
+      placeMenu(x, y);
+      menuBody.firstElementChild?.focus({ preventScroll: true });
+    }
+    function browse(group) {
+      const ids = group.ids();
+      const filter = element("input", undefined, "ui-input");
+      filter.type = "search";
+      filter.placeholder = "Filter symbol or catalog ID…";
+      filter.setAttribute("aria-label", "Filter related groups");
+      const results = element("div", undefined, "relation-menu-body");
+      const pager = element("div", undefined, "pager");
+      const pageLabel = element("span", "", "small mono");
+      let page = 0, matching = ids;
+      const prev = action("‹ Prev", () => { page -= 1; renderPage(); });
+      prev.dataset.variant = "outline";
+      const next = action("Next ›", () => { page += 1; renderPage(); });
+      next.dataset.variant = "outline";
+      const renderPage = () => {
+        const pageSize = 9;
+        const pages = Math.max(1, Math.ceil(matching.length / pageSize));
+        results.replaceChildren(...matching.slice(page * pageSize, (page + 1) * pageSize).map(id => {
+          const btn = action(undefined, () => jump(group.mode, id));
+          btn.append(displayFragment(group.mode, id), element("span", "↗", "small muted"));
+          return btn;
+        }));
+        if (!matching.length) results.append(element("p", "No matching groups.", "small muted"));
+        pageLabel.textContent = (page + 1) + " / " + pages + " · " + plot.formatter.format(matching.length);
+        prev.disabled = page === 0;
+        next.disabled = page + 1 === pages;
+        placeMenu(x, y);
+      };
+      filter.addEventListener("input", () => {
+        const entered = normalize(filter.value);
+        matching = entered ? ids.filter(id => group.mode === "spin" ? id.includes(entered.toUpperCase()) :
+          normalize(id + " " + displayPlain(group.mode, id)).includes(entered)) : ids;
+        page = 0;
+        renderPage();
+      });
+      pager.append(prev, pageLabel, next);
+      const backBtn = action("‹ Back to categories", show);
+      menuBody.replaceChildren(backBtn, element("strong", group.title, "small"), filter, results, pager);
+      renderPage();
+      filter.focus({ preventScroll: true });
+    }
+    if (!relationMenu.matches(":popover-open")) relationMenu.showPopover();
+    if (initialGroup) browse(initialGroup);
+    else show();
+  }
+
+  function getEdges() {
+    return (data[state.mode]?.edges ?? []).filter(edge => state.mode !== "space" || !state.kind || state.kind === edge[3]);
+  }
+
+  function renderMap() {
+    const { mode, selected, spinFamily, cross, highlighted } = state;
+    const graph = network.build(mode, { spinFamily, cross, kind: state.kind });
+    resetLayout.hidden = !graph.regions.length;
+    const count = graph.nodes.filter(node => !node.extra).length;
+    const scope = mode === "spin" && !spinFamily ? " G₀ clusters" : " groups";
+    const edgeLabel = mode === "spin" && !spinFamily ? " inter-cluster edges" : " edges";
+    const crossNote = graph.crossCount ? " · " + plot.formatter.format(graph.crossCount) + " cross-layer" : "";
+    byId("map-stats").textContent = plot.formatter.format(count) + scope + " · " + plot.formatter.format(graph.edgeCount) + edgeLabel + crossNote;
+    mapCross.disabled = mode === "point";
+    mapCross.setAttribute("aria-pressed", String(cross && !mapCross.disabled));
+    mapSpin.hidden = !(mode === "spin" && spinFamily);
+    plot.setView(graph, highlighted ? mode + ":" + selected : "");
+    renderMapSelection();
+  }
+
+  function renderProperties() {
+    const { mode, selected, spinFamily, highlighted } = state;
+    groupProps.replaceChildren();
+    if (!highlighted && !(mode === "spin" && spinFamily)) {
+      groupProps.hidden = true;
+      return;
+    }
+
+    const addCell = (label, valueNode, span2 = false) => {
+      const cell = element("div", undefined, "prop-cell" + (span2 ? " span-2" : ""));
+      cell.append(element("span", label, "prop-label"));
+      const val = element("span", undefined, "prop-val");
+      if (typeof valueNode === "string") val.textContent = valueNode;
+      else val.append(valueNode);
+      cell.append(val);
+      groupProps.append(cell);
+    };
+
+    const addTagCell = (label, tags) => {
+      const cell = element("div", undefined, "prop-cell span-2");
+      cell.append(element("span", label, "prop-label"));
+      const wrap = element("div", undefined, "prop-tags");
+      for (const [text, hi] of tags) wrap.append(element("span", text, "prop-tag" + (hi ? " highlight" : "")));
+      cell.append(wrap);
+      groupProps.append(cell);
+    };
+
+    if (mode === "spin" && !highlighted && spinFamily) {
+      const spaceRow = lookups.space.get(spinFamily);
+      const pg = spaceRow[2];
+      const fam = plot.names[network.family(pg)];
+      const [total, kernels, projs] = data.spinFamilies[spinFamily];
+      addCell("G₀ Space Group", displayFragment("space", spinFamily));
+      addCell("Crystal System", fam);
+      addCell("Cataloged SSGs", plot.formatter.format(total));
+      addCell("Distinct L₀ / Proj.", plot.formatter.format(Object.keys(kernels).length) + " / " + plot.formatter.format(Object.keys(projs).length));
+      groupProps.hidden = false;
+      return;
+    }
+
+    const row = lookups[mode].get(selected);
+    if (mode === "point") {
+      const [sch, laue, centro, enant, polar] = POINT_META[selected];
+      const fam = plot.names[network.family(selected)];
+      addCell("Crystal System", fam);
+      addCell("Order |G|", String(row[1]));
+      addCell("Schoenflies", symbolNode(sch, "schoenflies"));
+      addCell("Laue Class", symbolNode(laue, "hm"));
+      addTagCell("Symmetry Properties", [
+        [centro ? "Centrosymmetric" : "Non-centrosymmetric", centro],
+        [enant ? "Enantiomorphic (proper)" : "Contains improper ops", enant],
+        [polar ? "Polar (pyroelectric)" : "Non-polar", polar],
+      ]);
+    } else if (mode === "space") {
+      const pg = row[2];
+      const [sch, laue, centro, enant, polar] = POINT_META[pg];
+      const fam = plot.names[network.family(pg)];
+      const centering = CENTERING_NAMES[row[1][0]] ?? row[1][0];
+      addCell("Crystal System", fam);
+      addCell("Lattice Centering", centering);
+      const pgWrap = document.createDocumentFragment();
+      pgWrap.append(symbolNode(pg, "hm"), " (", symbolNode(sch, "schoenflies"), ")");
+      addCell("Point Group (G/T)", pgWrap);
+      addCell("Laue Class", symbolNode(laue, "hm"));
+      addTagCell("Symmetry Properties", [
+        [centro ? "Centrosymmetric" : "Non-centrosymmetric", centro],
+        [enant ? "Sohncke (chiral-compatible)" : "Non-Sohncke", enant],
+        [polar ? "Polar" : "Non-polar", polar],
+      ]);
+    } else if (mode === "mpoint") {
+      const pg = row[2];
+      const fam = plot.names[network.family(pg)];
+      const [typeLabel, typeDesc] = magneticPointType(row[1]);
+      const order = network.magneticOrder.get(selected);
+      addCell("Shubnikov Type", typeLabel, true);
+      addCell("Order |M|", order ? String(order) : "—");
+      addCell("Crystal System", fam);
+      const pgWrap = document.createDocumentFragment();
+      pgWrap.append(symbolNode(pg, "hm"), " (", symbolNode(POINT_META[pg][0], "schoenflies"), ")");
+      addCell("Spatial Projection", pgWrap, true);
+      addCell("Structure", typeDesc, true);
+    } else if (mode === "mag") {
+      const [typeLabel, typeDesc] = MSG_TYPES[row[2]] ?? ["Type " + row[2], ""];
+      const mpgRow = lookups.mpoint.get(row[3]);
+      const fam = plot.names[network.family(mpgRow[2])];
+      const famSg = lookups.space.get(row[4]);
+      addCell("Shubnikov Type", typeLabel, true);
+      addCell("Crystal System", fam);
+      addCell("Magnetic Point Group", symbolNode(mpgRow[1], "hm"));
+      addCell("Family Space Group", displayFragment("space", famSg[0]), true);
+      if (typeDesc) addCell("Coset Structure", typeDesc, true);
+    } else if (mode === "spoint") {
+      const pg = row[2];
+      const fam = plot.names[network.family(pg)];
+      addCell("Spin-Side Group", symbolNode(row[1], "schoenflies"));
+      addCell("G₀ Point Group", symbolNode(pg, "hm"));
+      addCell("Crystal System", fam);
+      addCell("Covered SSG Labels", plot.formatter.format(row[3]));
+    } else if (mode === "spin") {
+      const [cfgLabel, cfgDesc] = spinConfigInfo(selected);
+      const g0 = lookups.space.get(row[1]);
+      const l0 = lookups.space.get(row[2]);
+      const proj = row[5] ? lookups.spoint.get(row[5]) : null;
+      addCell("Spin Configuration", cfgLabel, true);
+      addCell("G₀ Space Group", displayFragment("space", g0[0]));
+      addCell("L₀ Invariant Subgroup", displayFragment("space", l0[0]));
+      addCell("ACC Code", element("span", row[3] || "—", "mono"));
+      addCell("Reference Wave", element("span", row[4] || "—", "mono"));
+      if (proj) addCell("Spin Point Projection", symbolNode(proj[1], "schoenflies"), true);
+      addCell("Geometry", cfgDesc, true);
+    }
+    groupProps.hidden = false;
+  }
+
+  function renderMapSelection() {
+    const message = byId("map-selection");
+    const { mode, selected, spinFamily, highlighted } = state;
+    const hasHero = highlighted || (mode === "spin" && Boolean(spinFamily));
+    heroCard.hidden = !hasHero;
+    emptyMsg.hidden = hasHero;
+    groupHeading.replaceChildren();
+    heroBadges.replaceChildren();
+    groupHeading.className = "selected-group" + (highlighted && mode === "spin" ? " is-fsg" : "");
+
+    if (hasHero) {
+      const symMode = highlighted ? mode : "space";
+      const symId = highlighted ? selected : spinFamily;
+      const pt = getPointSymbol(symMode, symId);
+      heroCard.style.setProperty("--group-accent", pt ? plot.color(network.family(pt)) : "var(--primary)");
+
+      if (highlighted) {
+        const row = lookups[mode].get(selected);
+        if (mode === "point") {
+          groupHeading.append(symbolNode(selected, "hm"));
+          heroBadges.append(
+            element("span", "PG " + network.pointNumbers.get(selected), "hero-badge mono"),
+            (() => { const s = element("span", undefined, "hero-badge"); s.append(symbolNode(POINT_META[selected][0], "schoenflies")); return s; })(),
+            element("span", "|G| = " + row[1], "hero-badge mono")
+          );
+        } else if (mode === "space") {
+          groupHeading.append(symbolNode(row[1], "hm"));
+          heroBadges.append(
+            element("span", "ITA " + row[0], "hero-badge mono"),
+            (() => { const s = element("span", undefined, "hero-badge"); s.append(symbolNode(row[2], "hm")); return s; })()
+          );
+        } else if (mode === "mpoint") {
+          groupHeading.append(symbolNode(row[1], "hm"));
+          heroBadges.append(
+            element("span", "MPG " + row[0], "hero-badge mono"),
+            element("span", "|M| = " + (network.magneticOrder.get(selected) ?? "?"), "hero-badge mono")
+          );
+        } else if (mode === "mag") {
+          groupHeading.append(symbolNode(row[1], "hm"));
+          heroBadges.append(
+            element("span", "BNS " + row[0], "hero-badge mono"),
+            element("span", "Type " + ["", "I", "II", "III", "IV"][Number(row[2])], "hero-badge")
+          );
+        } else if (mode === "spoint") {
+          groupHeading.append(symbolNode(row[1], "schoenflies"));
+          heroBadges.append(
+            element("span", "Proj #" + row[0], "hero-badge mono"),
+            (() => { const s = element("span", undefined, "hero-badge"); s.append("G₀ ", symbolNode(row[2], "hm")); return s; })()
+          );
+        } else if (mode === "spin") {
+          groupHeading.textContent = selected;
+          heroBadges.append(
+            element("span", "FSG", "hero-badge mono"),
+            element("span", row[4], "hero-badge mono")
+          );
+        }
+      } else {
+        const row = lookups.space.get(spinFamily);
+        groupHeading.append(symbolNode(row[1], "hm"));
+        heroBadges.append(
+          element("span", "G₀ Cluster · ITA " + row[0], "hero-badge mono"),
+          element("span", plot.formatter.format(data.spinFamilies[spinFamily][0]) + " SSGs", "hero-badge mono")
+        );
+      }
+    }
+
+    if (mode === "spin" && !spinFamily) {
+      emptyMsg.textContent = plot.formatter.format(data.spin.edges.length) +
+        " verified collinear subgroup relations across 230 G₀ clusters. Select a cluster card on the diagram to inspect its spin space groups.";
+    } else if (mode === "spin" && !highlighted) {
+      message.textContent = "Cluster overview for G₀ = ITA " + spinFamily + ". Click any FSG node to inspect verified collinear supergroups and subgroups.";
+    } else if (highlighted) {
+      const edges = mode === "spin" ? [] : getEdges();
+      const parents = edges.filter(edge => edge[1] === selected && edge[0] !== selected).length;
+      const children = edges.filter(edge => edge[0] === selected && edge[1] !== selected).length;
+      if (mode === "spin") {
+        const sup = spinParents.get(selected)?.length ?? 0;
+        const sub = spinChildren.get(selected)?.length ?? 0;
+        message.textContent = "Verified collinear relations: " + sup + " supergroup" + (sup === 1 ? "" : "s") +
+          " · " + sub + " subgroup" + (sub === 1 ? "" : "s") + ".";
+      } else if (mode === "spoint") {
+        const cnt = lookups.spoint.get(selected)[3];
+        message.textContent = "Covers " + plot.formatter.format(cnt) + " FindSpinGroup label" + (cnt === 1 ? "" : "s") + ".";
+      } else {
+        message.textContent = parents + " maximal supergroup" + (parents === 1 ? "" : "s") +
+          " · " + children + " maximal subgroup" + (children === 1 ? "" : "s") + ".";
+      }
+    } else {
+      emptyMsg.textContent = "Select any group in the diagram or catalog to inspect its crystallographic properties, maximal supergroups, maximal subgroups, and cross-layer correspondences.";
+    }
+
+    relationBack.hidden = jumps.length === 0;
+    if (jumps.length) relationBack.textContent = "‹ Back" + (jumps.length > 1 ? " (" + jumps.length + ")" : "");
+    renderProperties();
+  }
+
+  function selectGroup(id, center = false) {
+    state.selected = id;
+    state.highlighted = true;
+    if (state.mode === "spin" && state.spinFamily !== lookups.spin.get(id)[1]) {
+      state.spinFamily = lookups.spin.get(id)[1];
+      renderMap();
+    }
+    if (catalog.open && !query.value) {
+      const index = rowsFor(state.mode, state.spinFamily).findIndex(row => row[0] === id);
+      state.page = Math.max(0, Math.floor(index / limit));
+    }
+    plot.select(state.mode + ":" + id, center);
+    renderMapSelection();
+    renderNetwork();
+    renderList();
+  }
+
+  function chooseNode(node) {
+    if (node.extra) jump(node.mode, node.id);
+    else if (node.mode === "spin-family") navigate("spin", null, node.id);
+    else selectGroup(node.id);
+  }
+
+  function renderNetwork() {
+    const { mode, selected, spinFamily, highlighted } = state;
+    for (const animation of relations.getAnimations()) animation.cancel();
+    relations.replaceChildren();
+    if (!highlighted && !(mode === "spin" && spinFamily)) return;
+
+    const node = highlighted ? { mode, id: selected } : { mode: "spin-family", id: spinFamily };
+    const relationsNow = mode === "spin" ? [] : getEdges();
+    const up = mode === "spin" ? spinParents.get(selected) ?? [] :
+      relationsNow.filter(edge => edge[1] === selected && edge[0] !== selected);
+    const down = mode === "spin" ? spinChildren.get(selected) ?? [] :
+      relationsNow.filter(edge => edge[0] === selected && edge[1] !== selected);
+    const self = relationsNow.filter(edge => edge[0] === selected && edge[1] === selected);
+
+    const section = (title, countText) => {
+      const area = element("div", undefined, "relation-section");
+      const head = element("div", undefined, "relation-header");
+      head.append(element("h3", title));
+      if (countText !== undefined) head.append(element("span", countText, "ui-badge mono"));
+      area.append(head);
+      relations.append(area);
+      return area;
+    };
+
+    const rowBtn = (labelContent, detail, handler) => {
+      const button = action(undefined, handler);
+      button.classList.add("relation-row");
+      const target = element("span", undefined, "relation-target");
+      const nameSpan = element("span", undefined, "relation-name");
+      if (typeof labelContent === "string") nameSpan.textContent = labelContent;
+      else nameSpan.append(labelContent);
+      target.append(nameSpan);
+      button.append(target, element("span", detail, "ui-badge"));
+      return button;
+    };
+
+    const band = (name, values, isSupergroup) => {
+      if (!values.length) return;
+      const panel = section(name, plot.formatter.format(values.length));
+      const list = element("div", undefined, "relation-list");
+      for (const edge of values) {
+        const target = edge[isSupergroup ? 0 : 1];
+        const suffix = mode === "space" ? " " + edge[3] : "";
+        const badgeText = "[G:H]=" + edge[2] + suffix;
+        const link = rowBtn(displayFragment(mode, target), "×" + edge[2] + suffix, () => jump(mode, target));
+        link.title = badgeText + (mode === "space" ? (edge[3] === "t" ? " (translationengleiche)" : " (klassengleiche)") : "");
+        link.firstElementChild.append(element("span", operationChangeLabel(edge[4], isSupergroup),
+          "operation-change " + (isSupergroup ? "gain" : "loss")));
+        list.append(link);
+      }
+      panel.append(list);
+    };
+
+    if (highlighted) {
+      band("Maximal Supergroups", up, true);
+      band("Maximal Subgroups", down, false);
+      if (self.length) {
+        const panel = section("Isomorphic Self-Embeddings (k-type)", String(self.length));
+        const wrap = element("div", undefined, "self-embed-list");
+        for (const edge of self) {
+          const chip = element("span", "×" + edge[2] + " " + edge[3] + " · " + operationChangeLabel(edge[4], false), "self-embed-chip mono");
+          wrap.append(chip);
+        }
+        panel.append(wrap);
+      }
+    }
+
+    const linked = categories(node).filter(group => node.mode !== "spin" || group.mode !== "spin");
+    if (linked.length) {
+      const cross = section("Cross-Layer Correspondences", String(linked.length));
+      const list = element("div", undefined, "relation-list");
+      for (const group of linked) {
+        const target = group.count === 1 ? group.ids()[0] : null;
+        const content = document.createDocumentFragment();
+        if (target) content.append(group.title + ": ", displayFragment(group.mode, target));
+        else content.append(group.title);
+        const detail = target ? "↗" : plot.formatter.format(group.count) + " ›";
+        const link = rowBtn(content, detail, () => {
+          if (target) jump(group.mode, target);
+          else openNodeMenu(node, null, link, group);
+        });
+        list.append(link);
+      }
+      cross.append(list);
+    }
+
+    appendGroupNotes(relations, node);
+    relations.parentElement.scrollTop = 0;
+    if (!reducedMotion.matches) {
+      relations.animate([{ opacity: .55, transform: "translateY(4px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 170, easing: "ease-out" });
+    }
+  }
+
+  function renderList() {
+    const { mode, selected, spinFamily } = state;
+    const entered = normalize(query.value);
+    const fullSpinOverview = mode === "spin" && !spinFamily && !entered;
+    if (!catalog.open) {
+      const total = mode === "spin" ? (spinFamily ? data.spinFamilies[spinFamily][0] : spinTotal) : data[mode].nodes.length;
+      byId("count").textContent = plot.formatter.format(total);
+      return;
+    }
+    const rows = fullSpinOverview ? null : (entered ? matchingRows(mode, entered) : rowsFor(mode, spinFamily));
+    const total = rows?.length ?? spinTotal;
+    const pages = Math.max(1, Math.ceil(total / limit));
+    state.page = Math.min(state.page, pages - 1);
+    byId("count").textContent = plot.formatter.format(total);
+    byId("page").textContent = (state.page + 1) + " / " + pages;
+    byId("back").disabled = state.page === 0;
+    byId("next").disabled = state.page + 1 === pages;
+
+    const list = byId("body");
+    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.group : null;
+    const result = document.createDocumentFragment();
+    const start = state.page * limit, end = start + limit;
+    for (const row of rows ? rows.slice(start, end) : spinOverviewPage(start, end)) {
+      const button = action(undefined, () => selectGroup(row[0], true));
+      button.classList.add("catalog-row");
+      button.dataset.group = row[0];
+      button.setAttribute("aria-pressed", String(state.highlighted && row[0] === selected));
+
+      const head = element("div", undefined, "catalog-row-head");
+      const strong = element("strong");
+      let tagText = "", subText = "";
+
+      if (mode === "point") {
+        strong.append(symbolNode(row[0], "hm"));
+        tagText = "PG " + network.pointNumbers.get(row[0]);
+        subText = POINT_META[row[0]][0] + " · |G| = " + row[1] + " · " + plot.names[network.family(row[0])];
+      } else if (mode === "space") {
+        strong.append(symbolNode(row[1], "hm"));
+        tagText = "ITA " + row[0];
+        subText = plainGroupSymbol(row[2]) + " · " + plot.names[network.family(row[2])];
+      } else if (mode === "mpoint") {
+        strong.append(symbolNode(row[1], "hm"));
+        tagText = row[0];
+        subText = plainGroupSymbol(row[2]) + " · |M| = " + (network.magneticOrder.get(row[0]) ?? "?");
+      } else if (mode === "mag") {
+        strong.append(symbolNode(row[1], "hm"));
+        tagText = "BNS " + row[0];
+        subText = "Type " + ["", "I", "II", "III", "IV"][Number(row[2])] + " · " + plainGroupSymbol(lookups.mpoint.get(row[3])[1]);
+      } else if (mode === "spoint") {
+        strong.append(symbolNode(row[1], "schoenflies"));
+        tagText = "#" + row[0];
+        subText = "G₀ " + plainGroupSymbol(row[2]) + " · " + plot.formatter.format(row[3]) + " SSGs";
+      } else {
+        strong.textContent = row[0];
+        strong.className = "mono";
+        tagText = row[4];
+        subText = "G₀ " + row[1] + " · L₀ " + row[2] + " · ACC " + row[3];
+      }
+
+      head.append(strong, element("span", tagText, "row-tag"));
+      button.append(head, element("span", subText, "row-sub"));
+      button.addEventListener("pointerenter", () => plot.preview(mode + ":" + row[0]));
+      button.addEventListener("pointerleave", () => plot.preview(""));
+      button.addEventListener("contextmenu", event => {
+        event.preventDefault();
+        selectGroup(row[0], true);
+        openNodeMenu({ mode, id: row[0] }, event);
+      });
+      result.append(button);
+    }
+    list.replaceChildren(result);
+    if (focused) [...list.children].find(button => button.dataset.group === focused)?.focus({ preventScroll: true });
+  }
+
+  function toCells(mode, values) {
+    if (mode === "point") {
+      const [sch, laue] = POINT_META[values[0]];
+      return [values[0], values[1], sch, laue, "pg" + network.pointNumbers.get(values[0]), plot.names[network.family(values[0])]];
+    }
+    if (mode === "space") {
+      return [values[0], "ita" + values[0], values[1], values[2], POINT_META[values[2]][0], plot.names[network.family(values[2])]];
+    }
+    if (mode === "mpoint") {
+      return [values[0], values[1], values[2], plot.names[network.family(values[2])]];
+    }
+    if (mode === "mag") {
+      const mpg = lookups.mpoint.get(values[3]);
+      return [values[0], "bns" + values[0], values[1], "type" + values[2], mpg[1], values[4], plot.names[network.family(mpg[2])]];
+    }
+    if (mode === "spoint") {
+      return [values[0], values[1], values[2], plot.names[network.family(values[2])]];
+    }
+    if (mode === "spin") {
+      return [...values.slice(0, 5), lookups.spoint.get(values[5])?.[1] ?? "unmatched"];
+    }
+    return values;
+  }
+
+  const searchIndex = new Map();
+  let lastSearch;
+  function searchEntries(mode) {
+    if (!searchIndex.has(mode)) {
+      searchIndex.set(mode, rowsFor(mode).map(row => [row, toCells(mode, row).map(normalize)]));
+    }
+    return searchIndex.get(mode);
+  }
+  function matchingRows(mode, entered) {
+    if (lastSearch?.mode !== mode || lastSearch.entered !== entered) {
+      const rows = searchEntries(mode).filter(([, cells]) => cells.some(cell => cell.includes(entered))).map(([row]) => row);
+      lastSearch = { mode, entered, rows };
+    }
+    return lastSearch.rows;
+  }
+
+  function syncKindButtons() {
+    for (const btn of kindGroup.children) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.kind === state.kind));
+    }
+  }
+
+  function render() {
+    for (const button of modesBar.children) button.setAttribute("aria-pressed", String(button.dataset.mode === state.mode));
+    byId("active-mode").textContent = modes[state.mode].title;
+    byId("scope").textContent = modes[state.mode].scope;
+    kindGroup.hidden = state.mode !== "space";
+    byId("table-link").href = "tables/" + modes[state.mode].table + ".csv";
+    byId("edge-download").hidden = !modes[state.mode].edges;
+    if (modes[state.mode].edges) byId("edge-link").href = "tables/" + modes[state.mode].edges + ".csv";
+    renderMap();
+    renderNetwork();
+    renderList();
+  }
+
+  for (const [key, config] of Object.entries(modes)) {
+    const button = action(undefined, () => navigate(key));
+    button.dataset.mode = key;
+    button.append(element("span", config.nav), element("span", config.count, "nav-count"));
+    modesBar.append(button);
+  }
+
+  // Interactive crystal-system color legend
+  const legend = byId("map-families");
+  function renderKey() {
+    legend.replaceChildren();
+    plot.names.forEach((name, index) => {
+      const chip = element("span", undefined, "family-chip");
+      const swatch = element("span", undefined, "map-key");
+      swatch.style.background = plot.color(index);
+      chip.append(swatch, name);
+      chip.addEventListener("pointerenter", () => plot.highlightFamily(index));
+      chip.addEventListener("pointerleave", () => plot.highlightFamily(null));
+      legend.append(chip);
+    });
+  }
+
+  // Theme switcher
+  const themeIcon = byId("theme-icon");
+  const themeToggle = byId("theme-toggle");
+  function updateThemeIcon() {
+    const dark = plot.isDark();
+    themeIcon.innerHTML = dark
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+      : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+    themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    themeToggle.title = dark ? "Switch to light theme" : "Switch to dark theme";
+  }
+  themeToggle.addEventListener("click", () => {
+    const next = plot.isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("atlas-theme", next); } catch {}
+    plot.refreshTheme();
+    renderKey();
+    renderMapSelection();
+    updateThemeIcon();
+  });
+  plot.theme.addEventListener("change", () => {
+    renderKey();
+    renderMapSelection();
+    updateThemeIcon();
+  });
+  renderKey();
+  updateThemeIcon();
+
+  function locate() {
+    const entered = normalize(query.value);
+    const { mode } = state;
+    const row = !entered ? lookups[mode].get(state.selected) :
+      lookups[mode].get(query.value.trim()) ??
+      searchEntries(mode).find(([, cells]) => cells.includes(entered))?.[0] ?? matchingRows(mode, entered)[0];
+    if (row) selectGroup(row[0], true);
+    else {
+      const target = heroCard.hidden ? emptyMsg : byId("map-selection");
+      target.textContent = "No matching group found for \"" + query.value.trim() + "\" in " + modes[mode].title + ".";
+    }
+  }
+
+  const sidebarToggle = byId("sidebar-toggle");
+  const sidebar = byId("atlas-sidebar");
+  sidebarToggle.addEventListener("click", () => {
+    const open = sidebar.hidden;
+    sidebar.hidden = !open;
+    byId("app-shell").dataset.sidebarOpen = String(open);
+    sidebarToggle.setAttribute("aria-expanded", String(open));
+    sidebarToggle.setAttribute("aria-label", open ? "Collapse navigation sidebar" : "Expand navigation sidebar");
+  });
+
+  byId("locate").addEventListener("click", locate);
+  query.addEventListener("keydown", event => { if (event.key === "Enter") locate(); });
+  byId("map-plus").addEventListener("click", () => plot.zoom(1.3));
+  byId("map-minus").addEventListener("click", () => plot.zoom(1 / 1.3));
+  byId("map-fit").addEventListener("click", () => {
+    state.highlighted = false;
+    plot.select("");
+    plot.fit(true);
+    renderMapSelection();
+    renderNetwork();
+    renderList();
+  });
+  resetLayout.addEventListener("click", () => {
+    network.resetPositions(state.mode);
+    renderMap();
+  });
+  mapCross.addEventListener("click", () => { state.cross = !state.cross; renderMap(); });
+  mapSpin.addEventListener("click", () => navigate("spin"));
+  byId("map-export").addEventListener("click", () => {
+    const tag = state.highlighted ? "-" + state.selected.replace(/[^a-zA-Z0-9._-]+/g, "_") : "";
+    plot.exportPNG("symmetry-atlas-" + state.mode + tag + ".png");
+  });
+
+  for (const btn of kindGroup.children) {
+    btn.addEventListener("click", () => {
+      if (state.kind === btn.dataset.kind) return;
+      state.kind = btn.dataset.kind;
+      syncKindButtons();
+      renderMap();
+      renderNetwork();
+    });
+  }
+
+  const openRef = () => { if (!refDialog.open) refDialog.showModal(); };
+  byId("open-ref").addEventListener("click", openRef);
+  byId("footer-ref").addEventListener("click", openRef);
+  byId("legend-ops-btn").addEventListener("click", openRef);
+  byId("ref-close").addEventListener("click", () => refDialog.close());
+  refDialog.addEventListener("click", event => {
+    if (event.target === refDialog) refDialog.close();
+  });
+
+  let queryTimer;
+  query.addEventListener("input", () => {
+    state.page = 0;
+    clearTimeout(queryTimer);
+    if (state.mode === "spin" && query.value) queryTimer = setTimeout(renderList, 180);
+    else renderList();
+  });
+  byId("back").addEventListener("click", () => { state.page -= 1; renderList(); });
+  byId("next").addEventListener("click", () => { state.page += 1; renderList(); });
+  catalog.addEventListener("toggle", renderList);
+  compact.addEventListener("change", event => { catalog.open = !event.matches; });
+  reducedMotion.addEventListener("change", () => {
+    for (const animation of relations.getAnimations()) animation.cancel();
+  });
+  relationBack.addEventListener("click", () => {
+    if (jumps.length) navigate(...jumps.pop());
+    byId("map").focus({ preventScroll: true });
+  });
+  byId("relation-menu-close").addEventListener("click", () => closeMenu(true));
+  document.addEventListener("pointerdown", event => {
+    if (!relationMenu.contains(event.target)) closeMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && relationMenu.matches(":popover-open")) {
+      event.preventDefault();
+      closeMenu(true);
+    } else if (event.key === "/" && document.activeElement?.tagName !== "INPUT" && !refDialog.open) {
+      event.preventDefault();
+      query.focus();
+      query.select();
+    }
+  });
+  window.addEventListener("resize", () => closeMenu());
+  navigate("point", defaults.point, null, false);
+})();
+</script>
+</body>
+</html>

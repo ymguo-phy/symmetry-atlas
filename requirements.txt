@@ -1,0 +1,4 @@
+findspingroup==0.16.5
+numpy==2.4.1
+spglib==2.6.0
+spintensor==0.1.0
