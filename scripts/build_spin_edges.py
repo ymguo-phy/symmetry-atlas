@@ -207,7 +207,7 @@ def build(tables, jobs):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--tables', type=Path, default=Path(__file__).resolve().parent / 'tables')
+    parser.add_argument('--tables', type=Path, default=Path(__file__).resolve().parents[1] / 'tables')
     parser.add_argument('--jobs', type=int, default=6)
     args = parser.parse_args()
     build(args.tables, args.jobs)

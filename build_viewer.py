@@ -70,41 +70,61 @@ def build():
     atlas['spin'] = {'edges': spin_edges, 'within': local_edges,
                      'clusters': [[parent, child, count] for (parent, child), count in sorted(cluster_edges.items())]}
     assert not changes
-    projections = dict(rows('spin_point_projections', 'FSG_label', 'spin_point_symbol'))
-    assert projections.keys() == spin_ids
+    point_types = rows('spin_point_groups', 'id', 'spin_symbol', 'spatial_point_group', 'ssg_count',
+                       'order', 'spin_kernel_order', 'spatial_kernel_order', 'representative',
+                       'real_setting', 'spin_setting', 'spin_fibers')
+    paired = {row[0]: row for row in point_types}
+    assignments = dict(rows('spin_point_assignments', 'FSG_label', 'spin_point_id'))
+    assert assignments.keys() == spin_ids and len(paired) == len(point_types)
+    assert set(assignments.values()) - {''} == paired.keys()
+    settings = {key: [role, json.loads(matrices), names.split()] for key, role, matrices, names in
+                rows('spin_point_matrices', 'setting', 'role', 'matrices', 'operation_types')}
+    for row in point_types:
+        row[3] = int(row[3])
+        row[10] = json.loads(row[10])
+        assert assignments[row[7]] == row[0] and len(row[10]) == len(settings[row[8]][1])
+        spin_size = 2 if row[9] == 'axis' else len(settings[row[9]][1])
+        assert all(fiber and all(0 <= u < spin_size for u in fiber) for fiber in row[10])
+    inclusions = []
+    for parent, child, index, removed in rows('spin_point_group_edges', 'parent', 'child', 'index', 'removed_pairs'):
+        assert parent in paired and child in paired and parent != child and removed
+        assert index == '∞' or int(index) > 1
+        inclusions.append([parent, child, index, '', ['U∥R', removed]])
+    assert inclusions and len({tuple(edge[:2]) for edge in inclusions}) == len(inclusions)
     spatial_points = {row[0]: row[2] for row in atlas['space']['nodes']}
-    projection_keys = sorted({(spatial_points[parent], projections[label])
-                              for label, parent, *_ in spin if projections[label]})
-    projection_ids = {key: str(i) for i, key in enumerate(projection_keys, 1)}
-    projection_families = defaultdict(Counter)
+    point_families = defaultdict(Counter)
     spin_families = defaultdict(list)
     for label, parent, kernel, acc, wave in spin:
         assert label.startswith(f'{parent}.{kernel}.') and parent in ids['space'] and kernel in ids['space']
-        projection = projection_ids.get((spatial_points[parent], projections[label]), '')
-        if projection:
-            projection_families[projection][parent] += 1
+        point_id = assignments[label]
+        if point_id:
+            assert paired[point_id][2] == spatial_points[parent]
+            point_families[point_id][parent] += 1
         suffix = label.removeprefix(f'{parent}.{kernel}.')
-        spin_families[parent].append([kernel, suffix, acc, wave, projection])
-    atlas['spoint'] = {
-        'nodes': [[projection, symbol, point, sum(projection_families[projection].values())]
-                  for (point, symbol), projection in projection_ids.items()],
-        'edges': [],
-    }
-    atlas['projectionFamilies'] = projection_families
+        spin_families[parent].append([kernel, suffix, acc, wave, point_id])
+    assert all(sum(point_families[key].values()) == row[3] for key, row in paired.items())
+    atlas['spoint'] = {'nodes': point_types, 'edges': inclusions, 'settings': settings}
+    atlas['spinPointFamilies'] = point_families
     atlas['spinFamilies'] = {
         parent: [len(group), Counter(row[0] for row in group), Counter(row[4] for row in group if row[4])]
         for parent, group in spin_families.items()
     }
-    template = (ROOT / 'atlas.template.html').read_text(encoding='utf-8')
+    template = (ROOT / 'viewer' / 'atlas.template.html').read_text(encoding='utf-8')
     assert all(template.count(marker) == 1 for marker in ('__ATLAS_DATA__', '__ATLAS_SPIN__', '__ATLAS_MAP__'))
     spin_scripts = '\n'.join(
         f'<script id="spin-{parent}" type="application/json">{pack(group)}</script>'
         for parent, group in spin_families.items()
     )
-    map_script = (ROOT / 'atlas-map.js').read_text(encoding='utf-8')
+    map_script = (ROOT / 'viewer' / 'atlas-map.js').read_text(encoding='utf-8')
     page = template.replace('__ATLAS_DATA__', pack(atlas)).replace('__ATLAS_SPIN__', spin_scripts)
     page = page.replace('__ATLAS_MAP__', map_script)
-    (ROOT / 'index.html').write_text(page, encoding='utf-8')
+    output = ROOT / 'index.html'
+    pending = output.with_suffix('.html.tmp')
+    encoded = page.encode('utf-8')
+    pending.write_bytes(encoded)
+    if pending.stat().st_size != len(encoded):
+        raise IOError('Incomplete HTML export')
+    pending.replace(output)
 
 
 if __name__ == '__main__':

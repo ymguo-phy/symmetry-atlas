@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .DS_Store
 Thumbs.db
+
+# Local build and file-sync artifacts
+/index.html.tmp
+/index(*冲突副本*).html

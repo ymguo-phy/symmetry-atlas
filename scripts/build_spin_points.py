@@ -67,7 +67,7 @@ def build(tables, package):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--tables', type=Path, default=Path(__file__).resolve().parent / 'tables')
+    parser.add_argument('--tables', type=Path, default=Path(__file__).resolve().parents[1] / 'tables')
     parser.add_argument('--package', type=Path, help='Path to the extracted findspingroup package')
     args = parser.parse_args()
     build(args.tables, args.package or Path(str(files('findspingroup.data').parent)))

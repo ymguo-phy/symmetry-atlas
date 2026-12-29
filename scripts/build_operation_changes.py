@@ -11,7 +11,7 @@ import numpy as np
 import spglib
 
 
-TABLES = Path(__file__).resolve().parent / 'tables'
+TABLES = Path(__file__).resolve().parents[1] / 'tables'
 IDENTITY = tuple(np.eye(3, dtype=int).flat)
 DENOMINATOR = 24
 SUBSCRIPT = str.maketrans('2346', '₂₃₄₆')

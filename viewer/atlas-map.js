@@ -207,7 +207,11 @@ function createAtlasMap(canvas, onSelect, onRelations) {
       if (edge.from === edge.to) continue;
       const pair = edge.from.key + " → " + edge.to.key;
       if (!connections.has(pair)) connections.set(pair, {...edge, details:new Set()});
-      const detail = edge.change ? operationChangeLabel(edge.change, edge.to.key === key) : edge.detail;
+      let change = edge.change;
+      if (change?.[0] === "U∥R" && change[1].length > 28) {
+        change = [change[0], change[1].split(", ", 2).join(", ") + ", …"];
+      }
+      const detail = change ? operationChangeLabel(change, edge.to.key === key) : edge.detail;
       if (detail) connections.get(pair).details.add(detail);
     }
     activeEdges = [...connections.values()].map(edge => ({
@@ -437,7 +441,8 @@ function createAtlasMap(canvas, onSelect, onRelations) {
         context.fillText(names[region.family], region.labelX, region.labelY);
       }
     }
-    const overviewOpacity = view.edges.length > 300 ? .20 : .42;
+    const overviewOpacity = view.style === "spoint" && view.edges.length > 2000 ? .035 :
+      view.edges.length > 300 ? .20 : .42;
     const captions = [];
     const drawEdge = (edge, active) => {
       const { from, to, cross } = edge;
@@ -853,7 +858,7 @@ function atlasNetwork(data, lookups, spinRows) {
       subtitle = "BNS " + row[0]; nodeWidth = 101;
     } else if (mode === "spoint") {
       symbol = row[2]; level = pointOrder.get(symbol); label = formatSchoenflies(row[1]);
-      subtitle = "#" + row[0] + " · " + formatGroupSymbol(symbol); nodeWidth = 112;
+      subtitle = "SPG " + row[0] + " · " + formatGroupSymbol(symbol); nodeWidth = 114;
     } else {
       symbol = lookups.space.get(row[2])[2]; level = pointOrder.get(symbol); label = row[0];
       subtitle = "L₀ " + row[2]; nodeWidth = 145;
@@ -922,10 +927,37 @@ function atlasNetwork(data, lookups, spinRows) {
     return {width, height:height - gap};
   }
 
-  function build(mode, { spinFamily, cross, kind }) {
+  // The focused diagram shows the incident covers. Keep the entire catalog
+  // available to search, independent of this neighborhood.
+  function layoutSpinPoint(nodes, focus, upper) {
+    const center = nodes.find(node => node.id === focus);
+    const above = nodes.filter(node => upper.has(node.id));
+    const below = nodes.filter(node => node !== center && !upper.has(node.id));
+    const columns = Math.max(3, Math.ceil(Math.sqrt(Math.max(above.length, below.length) * 1.7)));
+    const height = Math.max(1, Math.ceil(above.length / columns)) * 63 + 64;
+    center.x = 0;
+    center.y = height;
+    for (const [tier, sign] of [[above, -1], [below, 1]]) {
+      tier.sort((a, b) => a.family - b.family || compare(a.id, b.id));
+      tier.forEach((node, i) => {
+        const col = i % columns, row = Math.floor(i / columns);
+        const length = Math.min(columns, tier.length - row * columns);
+        node.x = (col - (length - 1) / 2) * 134;
+        node.y = height + sign * (104 + row * 63);
+      });
+    }
+    return {width:columns * 134, height:height + 128 + Math.ceil(below.length / columns) * 63};
+  }
+
+  function build(mode, { spinFamily, cross, kind, focus }) {
     const detail = mode === "spin" && spinFamily;
     const groupMode = mode === "spin" && !detail ? "spin-family" : mode;
-    const rows = mode !== "spin" ? data[mode].nodes : (detail ? spinRows(spinFamily) : data.space.nodes);
+    const edgeRows = mode === "spin" ? (detail ? data.spin.within[spinFamily] ?? [] : data.spin.clusters) :
+      data[mode].edges.filter(edge => (!focus || edge[0] === focus || edge[1] === focus) &&
+        (mode !== "space" || !kind || kind === edge[3]));
+    const visible = focus && new Set([focus, ...edgeRows.flatMap(edge => edge.slice(0, 2))]);
+    const rows = focus ? data.spoint.nodes.filter(row => visible.has(row[0])) :
+      mode !== "spin" ? data[mode].nodes : (detail ? spinRows(spinFamily) : data.space.nodes);
     const nodes = rows.map(row => plotNode(groupMode, row));
     const byKey = new Map(nodes.map(node => [node.key, node]));
     const options = {
@@ -936,18 +968,17 @@ function atlasNetwork(data, lookups, spinRows) {
       "spin-family": { columns: 20, density: 13, x: 115, y: 43, gap: 47 },
       spin: { columns: 45, density: 17, x: 155, y: 43, gap: 66 },
     }[groupMode];
-    const grouped = ["point", "space", "mpoint", "spoint"].includes(mode);
-    const bounds = mode === "point" ? null : (grouped ? layoutFamilyPanels(nodes, options) : layout(nodes, options));
+    const grouped = !focus && ["point", "space", "mpoint", "spoint"].includes(mode);
+    const bounds = focus ? layoutSpinPoint(nodes, focus, new Set(edgeRows.filter(e => e[1] === focus).map(e => e[0]))) :
+      mode === "point" ? null : (grouped ? layoutFamilyPanels(nodes, options) : layout(nodes, options));
     if (mode === "point") layoutPointGroups(nodes);
     for (const node of nodes) {
-      const position = positions.get(node.key);
+      const position = !focus && positions.get(node.key);
       if (position) [node.x, node.y] = position;
     }
     const regions = grouped ? families.map((_, family) => ({
       family, nodes:nodes.filter(node => node.family === family), padding:mode === "point" ? 27 : 34, dirty:true,
     })) : [];
-    const edgeRows = mode === "spin" ? (detail ? data.spin.within[spinFamily] ?? [] : data.spin.clusters) :
-      data[mode].edges.filter(edge => mode !== "space" || !kind || kind === edge[3]);
     const edges = edgeRows.map(edge => ({
       from: byKey.get(groupMode + ":" + edge[0]), to: byKey.get(groupMode + ":" + edge[1]), cross: false,
       change: edge[4]
@@ -958,11 +989,11 @@ function atlasNetwork(data, lookups, spinRows) {
       const targets = row => {
         if (mode === "space") return [[0, "point", row[2], "point group"]];
         if (mode === "mpoint") return [[0, "point", row[2], "spatial projection"]];
-        if (mode === "spoint") return [[0, "point", row[2], "point group of G₀"]];
+        if (mode === "spoint") return [[0, "point", row[2], "spatial point group"]];
         if (mode === "mag") return [[0, "mpoint", row[3], "magnetic point group"], [1, "space", row[4], "family space group"]];
         if (mode !== "spin") return [];
         return detail ? [[0, "space", row[1], "G₀"], [1, "space", row[2], "L₀"],
-          [2, "spoint", row[5], "spin point-group projection"]] : [[0, "space", row[0], "G₀"]];
+          [2, "spoint", row[5], "spin point group"]] : [[0, "space", row[0], "G₀"]];
       };
       lanes.push(new Map());
       rows.forEach((row, index) => {
@@ -1002,7 +1033,7 @@ function atlasNetwork(data, lookups, spinRows) {
       }
     }
     return {
-      nodes, edges, byKey, adjacency, regions, edgeCount, style:mode, viewKey:groupMode + ":" + (spinFamily ?? ""),
+      nodes, edges, byKey, adjacency, regions, edgeCount, style:mode, viewKey:groupMode + ":" + (focus || spinFamily || ""),
       crossCount:edges.length - edgeCount,
       bounds() {
         const extents = [Infinity, -Infinity, Infinity, -Infinity];

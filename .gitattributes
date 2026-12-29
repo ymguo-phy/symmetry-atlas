@@ -1,0 +1,8 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+viewer/*.js text eol=lf
+viewer/*.html text eol=lf
+index.html text eol=lf linguist-generated=true
+tables/*.csv text eol=crlf linguist-generated=true
+vendor/** linguist-vendored=true

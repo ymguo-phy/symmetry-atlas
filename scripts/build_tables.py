@@ -266,7 +266,7 @@ def spin_table(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--pyxtal-database', type=Path, required=True)
-    parser.add_argument('--out', type=Path, default=Path(__file__).parent / 'tables')
+    parser.add_argument('--out', type=Path, default=Path(__file__).resolve().parents[1] / 'tables')
     parser.add_argument('--jobs', type=int, default=6)
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
